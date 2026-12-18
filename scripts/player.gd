@@ -11,9 +11,16 @@ var crouching := false
 var flashlight_on := true
 
 func _ready() -> void:
-    Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+    # Touchscreen: never capture the mouse, because Android can synthesize
+    # mouse motion from touch events and cause continuous camera rotation.
+    if not OS.has_feature("mobile"):
+        Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+    else:
+        Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func _unhandled_input(event: InputEvent) -> void:
+    if OS.has_feature("mobile"):
+        return
     if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
         rotate_y(-event.relative.x * mouse_sensitivity)
         camera.rotate_x(-event.relative.y * mouse_sensitivity)
