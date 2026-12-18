@@ -19,7 +19,7 @@ func _ready() -> void:
     build_player()
     build_monster()
     build_hud()
-    Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+    # Mouse capture is desktop-only. Mobile look is handled by touch drag.
 
 func setup_input() -> void:
     var actions := {"move_forward": KEY_W, "move_back": KEY_S, "move_left": KEY_A, "move_right": KEY_D, "run": KEY_SHIFT}
@@ -162,20 +162,20 @@ func build_hud() -> void:
     var layer := CanvasLayer.new(); layer.name="HUD"; add_child(layer)
     status=Label.new(); status.position=Vector2(20,16); status.add_theme_font_size_override("font_size",20); status.add_theme_color_override("font_color",Color(.9,.94,.84)); layer.add_child(status)
     var hint := Label.new(); hint.text="WASD / joystick • Arraste para olhar"; hint.position=Vector2(20,45); hint.add_theme_font_size_override("font_size",13); hint.add_theme_color_override("font_color",Color(.65,.7,.65)); layer.add_child(hint)
-    var pad := Control.new(); pad.position=Vector2(24,300); pad.size=Vector2(190,190); layer.add_child(pad)
+    var pad := Control.new(); pad.anchor_top=1.0; pad.anchor_bottom=1.0; pad.offset_left=24; pad.offset_top=-214; pad.offset_right=214; pad.offset_bottom=-24; layer.add_child(pad)
     var directions := {"CIMA":Vector2(65,0),"ESQUERDA":Vector2(0,65),"BAIXO":Vector2(65,65),"DIREITA":Vector2(130,65)}
     for label in directions:
         var b := Button.new(); b.text=label; b.position=directions[label]; b.size=Vector2(58,54); b.add_theme_font_size_override("font_size",12); pad.add_child(b)
         b.button_down.connect(_touch_direction.bind(label,true))
         b.button_up.connect(_touch_direction.bind(label,false))
-    var actions := Control.new(); actions.anchor_left=1; actions.anchor_right=1; actions.offset_left=-174; actions.offset_right=-18; actions.offset_top=310; actions.offset_bottom=490; layer.add_child(actions)
+    var actions := Control.new(); actions.anchor_left=1; actions.anchor_right=1; actions.anchor_top=1; actions.anchor_bottom=1; actions.offset_left=-174; actions.offset_right=-18; actions.offset_top=-194; actions.offset_bottom=-18; layer.add_child(actions)
     var flash := Button.new(); flash.text="LANTERNA"; flash.position=Vector2(0,0); flash.size=Vector2(150,48); actions.add_child(flash); flash.pressed.connect(func(): player.toggle_flashlight())
     var crouch := Button.new(); crouch.text="AGACHAR"; crouch.position=Vector2(0,58); crouch.size=Vector2(150,48); actions.add_child(crouch); crouch.pressed.connect(func(): player.toggle_crouch())
     var run_btn := Button.new(); run_btn.text="CORRER"; run_btn.position=Vector2(0,116); run_btn.size=Vector2(150,48); actions.add_child(run_btn); run_btn.button_down.connect(func(): Input.action_press("run")); run_btn.button_up.connect(func(): Input.action_release("run"))
     overlay=ColorRect.new(); overlay.color=Color(0,0,0,.86); overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); overlay.visible=false; layer.add_child(overlay)
     message=Label.new(); message.set_anchors_and_offsets_preset(Control.PRESET_CENTER); message.position=Vector2(-240,-55); message.size=Vector2(480,110); message.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; message.vertical_alignment=VERTICAL_ALIGNMENT_CENTER; message.add_theme_font_size_override("font_size",25); overlay.add_child(message)
     var retry := Button.new(); retry.text="RECOMEÇAR"; retry.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM); retry.position=Vector2(-85,-75); retry.size=Vector2(170,52); overlay.add_child(retry); retry.pressed.connect(func(): get_tree().reload_current_scene())
-    var look_area := Control.new(); look_area.anchor_left=.42; look_area.anchor_right=1.0; look_area.anchor_top=0.0; look_area.anchor_bottom=.62; look_area.mouse_filter=Control.MOUSE_FILTER_STOP; layer.add_child(look_area)
+    var look_area := Control.new(); look_area.anchor_left=.42; look_area.anchor_right=1.0; look_area.anchor_top=0.0; look_area.anchor_bottom=.60; look_area.mouse_filter=Control.MOUSE_FILTER_STOP; layer.add_child(look_area)
     look_area.gui_input.connect(_on_look_input)
 
 func _touch_direction(label: String, pressed: bool) -> void:
