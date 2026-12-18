@@ -2,7 +2,7 @@ extends CharacterBody3D
 
 @export var walk_speed := 3.2
 @export var run_speed := 5.2
-@export var mouse_sensitivity := 0.002
+@export var mouse_sensitivity := 0.0008
 @onready var camera: Camera3D = $Camera3D
 @onready var flashlight: SpotLight3D = $Camera3D/Flashlight
 var touch_move := Vector2.ZERO
